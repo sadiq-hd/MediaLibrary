@@ -1,0 +1,24 @@
+@model HomePageVm
+@{ ViewData["Title"] = "الرئيسية"; }
+<section class="hero">
+    <div class="hero-text"><span class="eyebrow">مرحبًا بك في أصداء</span><h1>كل ما تحب سماعه،<br /><em>في مكان واحد.</em></h1><p>الأدعية، العزاء، الأناشيد والإصدارات الصوتية والمرئية — تصفّح، استمع، وحمّل بكل سهولة.</p><div class="hero-actions"><a asp-controller="Home" asp-action="Search" class="button primary site-link">استكشف المكتبة <span>←</span></a><a asp-controller="Media" asp-action="Zip" asp-route-scope="all" class="button ghost" title="قد يصل حجم التحميل إلى 80 جيجا أو أكثر">تحميل المكتبة كاملة ↓</a></div></div>
+    <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="hero-symbol">◈</div><span>صوتيات · مرئيات · إصدارات</span></div>
+</section>
+<div class="stats-bar"><span><strong>@Model.Total</strong> ملف في المكتبة</span><span><strong>@Model.Categories.Count</strong> أقسام</span><span><strong>@Model.ArtistCount</strong> قارئ ورادود</span></div>
+<section class="section"><div class="section-head"><div><span class="eyebrow">تصفّح حسب النوع</span><h2>الأقسام</h2></div></div>
+    @if (Model.Categories.Count == 0) { <div class="empty">المكتبة فارغة حاليًا. انقل ملفاتك إلى مجلد media ثم اضغط تحديث الفهرس من لوحة الإدارة.</div> }
+    <div class="category-grid">
+        @foreach (var category in Model.Categories)
+        {
+            <a class="category-card site-link" asp-action="Category" asp-route-name="@category.Name"><span class="cat-icon">♫</span><div><h3>@category.Name</h3><small>@category.Count ملف · @category.AlbumCount إصدار</small></div><span class="category-arrow">↖</span></a>
+        }
+    </div>
+</section>
+@if (Model.Albums.Count > 0)
+{
+    <section class="section"><div class="section-head"><div><span class="eyebrow">اكتشف الجديد</span><h2>أحدث الإصدارات</h2></div></div><partial name="_AlbumCards" model="Model.Albums" /></section>
+}
+@if (Model.Recent.Count > 0)
+{
+    <section class="section"><div class="section-head"><div><span class="eyebrow">استمع الآن</span><h2>آخر الملفات المضافة</h2></div><button class="button slim play-all" data-play-target="recent-tracks" type="button">▶ تشغيل الكل</button></div><div id="recent-tracks"><partial name="_TrackRows" model="Model.Recent" /></div></section>
+}

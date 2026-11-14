@@ -1,0 +1,6 @@
+@model CategoryPageVm
+@{ ViewData["Title"] = Model.Name; }
+<div class="crumbs"><a class="site-link" asp-action="Index">الرئيسية</a><span>/</span><strong>@Model.Name</strong></div>
+<section class="page-heading"><span class="eyebrow">تصفح القسم</span><h1>@Model.Name</h1><p>@Model.Count ملف · @Model.Artists.Count قارئ أو رادود · @Model.Albums.Count إصدار</p><a class="button ghost slim" asp-controller="Media" asp-action="Zip" asp-route-scope="category" asp-route-category="@Model.Name">↓ تحميل القسم كاملًا</a></section>
+<section class="section"><div class="section-head"><h2>القراء والمنشدون</h2></div><div class="artist-grid">@foreach (var artist in Model.Artists) { <a class="artist-card site-link" asp-action="Artist" asp-route-category="@artist.Category" asp-route-name="@artist.Name"><span class="artist-avatar">♫</span><strong>@artist.Name</strong><small>@artist.AlbumCount إصدار · @artist.Count ملف</small></a> }</div></section>
+<section class="section"><div class="section-head"><h2>الإصدارات</h2></div><partial name="_AlbumCards" model="Model.Albums" /></section>

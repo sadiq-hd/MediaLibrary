@@ -1,0 +1,24 @@
+[Unit]
+Description=Asdaa Media Library (ASP.NET Core)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mediaweb
+Group=mediaweb
+WorkingDirectory=/opt/medialibrary
+EnvironmentFile=/etc/medialibrary.env
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5110
+ExecStart=/usr/bin/dotnet /opt/medialibrary/MediaLibrary.dll
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/srv/medialibrary /var/lib/medialibrary
+
+[Install]
+WantedBy=multi-user.target

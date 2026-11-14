@@ -1,0 +1,5 @@
+@model SearchPageVm
+@{ ViewData["Title"] = "البحث"; }
+<section class="page-heading"><span class="eyebrow">البحث في المكتبة</span><h1>نتائج البحث</h1><p>@(string.IsNullOrWhiteSpace(Model.Query) ? "اكتب ما تبحث عنه في مربع البحث أعلاه." : $"{Model.Total} نتيجة للبحث عن «{Model.Query}»")</p></section>
+@if (Model.Total > 0) { <section class="section"><div class="section-head"><h2>الملفات</h2><button class="button slim play-all" type="button" data-play-target="search-tracks">▶ تشغيل النتائج</button></div><div id="search-tracks"><partial name="_TrackRows" model="Model.Tracks" /></div><div class="pagination">@if (Model.Page > 1) { <a class="button ghost site-link" asp-action="Search" asp-route-q="@Model.Query" asp-route-page="@(Model.Page - 1)">السابق</a> }<span>صفحة @Model.Page من @Model.TotalPages</span>@if (Model.Page < Model.TotalPages) { <a class="button ghost site-link" asp-action="Search" asp-route-q="@Model.Query" asp-route-page="@(Model.Page + 1)">التالي</a> }</div></section> }
+else if (!string.IsNullOrWhiteSpace(Model.Query)) { <div class="empty">لا توجد نتائج مطابقة. جرب اسمًا آخر أو كلمة أقصر.</div> }

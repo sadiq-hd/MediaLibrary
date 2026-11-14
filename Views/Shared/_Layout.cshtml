@@ -1,0 +1,51 @@
+@inject MediaCatalog Catalog
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b111c" />
+    <title>@ViewData["Title"] · أصداء</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand site-link" asp-controller="Home" asp-action="Index"><span class="brand-icon">◈</span><span>أصداء<small>مكتبة الصوتيات والمرئيات</small></span></a>
+        <div class="aside-heading">استكشف</div>
+        <nav class="nav-list">
+            <a class="nav-link site-link" asp-controller="Home" asp-action="Index"><span>⌂</span> الرئيسية</a>
+            <a class="nav-link site-link" asp-controller="Home" asp-action="Search"><span>⌕</span> البحث</a>
+            @foreach (var category in Catalog.Categories)
+            {
+                <a class="nav-link site-link" asp-controller="Home" asp-action="Category" asp-route-name="@category.Name"><span>♫</span> @category.Name <small>@category.Count</small></a>
+            }
+        </nav>
+        <div class="aside-bottom">
+            <a class="nav-link" asp-controller="Admin" asp-action="Index"><span>⚙</span> لوحة الإدارة</a>
+            <div class="aside-note">مكتبتك، في مكان واحد.</div>
+        </div>
+    </aside>
+    <div class="main-area">
+        <header class="topbar">
+            <button id="menu-toggle" type="button" class="icon-button menu-toggle" aria-label="القائمة">☰</button>
+            <a class="mobile-brand site-link" asp-controller="Home" asp-action="Index">◈ أصداء</a>
+            <form class="search-form" asp-controller="Home" asp-action="Search" method="get" role="search">
+                <span>⌕</span><input name="q" type="search" placeholder="ابحث عن دعاء، رادود، إصدار أو صوتية..." value="@(Context.Request.Query["q"].ToString())" aria-label="البحث" maxlength="120" />
+                <button type="submit">بحث</button>
+            </form>
+        </header>
+        <main id="page-content" class="page-content">@RenderBody()</main>
+        <footer class="page-footer">أصداء · مكتبتك الصوتية الخاصة</footer>
+    </div>
+</div>
+<div id="player" class="player-bar" aria-label="مشغل الوسائط">
+    <div class="now-playing"><div class="now-art">♫</div><div class="now-meta"><strong id="now-title">اختر صوتية للاستماع</strong><small id="now-artist">مكتبة أصداء</small></div></div>
+    <div class="player-controls"><div class="player-buttons"><button id="prev-track" title="السابق" aria-label="السابق">⏮</button><button id="play-toggle" title="تشغيل أو إيقاف" aria-label="تشغيل أو إيقاف">▶</button><button id="next-track" title="التالي" aria-label="التالي">⏭</button></div><div id="player-progress" class="player-progress"><span id="current-time">0:00</span><input id="seek" type="range" min="0" max="100" value="0" aria-label="تقديم وتأخير" /><span id="total-time">0:00</span></div></div>
+    <div class="player-extra"><label class="volume-label">الصوت <input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="مستوى الصوت" /></label><label>السرعة <select id="playback-speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><a id="player-download" href="#" class="player-dl" title="تحميل الصوتية" aria-label="تحميل الصوتية">↓</a></div>
+    <audio id="audio-element" preload="metadata"></audio>
+</div>
+<div id="video-overlay" class="video-overlay" hidden><div class="video-dialog"><button id="close-video" class="close-video" aria-label="إغلاق الفيديو">✕</button><video id="video-element" controls playsinline preload="metadata"></video></div></div>
+<script src="~/js/site.js" asp-append-version="true" defer></script>
+</body>
+</html>

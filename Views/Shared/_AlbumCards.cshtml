@@ -1,0 +1,11 @@
+@model IEnumerable<AlbumInfo>
+@inject MetadataStore Metadata
+<div class="album-grid">
+@foreach (var album in Model)
+{
+    <a class="album-card site-link" asp-controller="Home" asp-action="Album" asp-route-category="@album.Category" asp-route-artist="@album.Artist" asp-route-name="@album.Name">
+        <div class="album-cover"><div class="cover-decoration">❖</div>@if (Metadata.GetCover(album.CoverId) is not null) { <img src="@Url.Action("Cover", "Media", new { id = album.CoverId })" loading="lazy" alt="" /> }<span class="cover-play">▶</span></div>
+        <h3>@album.Name</h3><p>@album.Artist</p><span class="subtext">@album.Count ملف</span>
+    </a>
+}
+</div>

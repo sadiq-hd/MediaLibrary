@@ -1,0 +1,19 @@
+@model IEnumerable<MediaTrack>
+<form asp-controller="Media" asp-action="ZipSelected" method="post" class="selection-form">
+<div class="selection-toolbar"><label class="selection-label"><input class="select-all-tracks" type="checkbox" /> تحديد الكل</label><button type="submit" class="button ghost slim">↓ تحميل المحدد ZIP</button></div>
+<div class="track-list" data-playlist>
+@{ var number = 0; }
+@foreach (var track in Model)
+{
+    number++;
+    <div class="track-row" data-id="@track.Id" data-title="@track.Title" data-artist="@track.Artist" data-kind="@track.Kind" data-stream="@Url.Action("StreamFile", "Media", new { id = track.Id })" data-download="@Url.Action("Download", "Media", new { id = track.Id })">
+        <input class="track-checkbox" type="checkbox" name="ids" value="@track.Id" aria-label="اختيار @track.Title" />
+        <button type="button" class="track-play" title="تشغيل @track.Title" aria-label="تشغيل @track.Title"><span class="track-index">@number</span><span class="track-play-icon">▶</span></button>
+        <div class="track-info"><strong>@track.Title</strong><small>@track.Artist · @track.Album</small></div>
+        <span class="track-type">@(track.Kind == "video" ? "فيديو" : "صوت")</span>
+        <span class="track-size">@track.DisplaySize</span>
+        <a class="download-icon" href="@Url.Action("Download", "Media", new { id = track.Id })" title="تحميل @track.Title" aria-label="تحميل @track.Title">↓</a>
+    </div>
+}
+</div>
+</form>

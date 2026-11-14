@@ -1,0 +1,5 @@
+@model ArtistPageVm
+@{ ViewData["Title"] = Model.Name; }
+<div class="crumbs"><a class="site-link" asp-action="Index">الرئيسية</a><span>/</span><a class="site-link" asp-action="Category" asp-route-name="@Model.Category">@Model.Category</a><span>/</span><strong>@Model.Name</strong></div>
+<section class="page-heading"><span class="eyebrow">صفحة القارئ / الرادود</span><h1>@Model.Name</h1><p>@Model.Category · @Model.Count ملف · @Model.Albums.Count إصدار</p></section>
+<section class="section"><div class="section-head"><h2>كل الإصدارات</h2></div><partial name="_AlbumCards" model="Model.Albums" /></section>
