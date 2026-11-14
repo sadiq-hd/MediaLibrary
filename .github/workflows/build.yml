@@ -1,0 +1,43 @@
+name: Build and ZIP regression
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build -c Release
+      - name: Test ZIP download and cancellation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p 'media/العزاء/قارئ/إصدار'
+          dd if=/dev/urandom of='media/العزاء/قارئ/إصدار/test.mp3' bs=1M count=8 status=none
+          dotnet run -c Release --no-build --urls http://127.0.0.1:5110 > /tmp/media-test.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true; cat /tmp/media-test.log' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5110/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:5110/health >/dev/null
+          curl -fsS http://127.0.0.1:5110/media/zip?scope=all -o /tmp/library.zip
+          python3 -m zipfile -t /tmp/library.zip
+          # Artificially slow the client, then disconnect midway through the archive.
+          curl -sS --limit-rate 16k --max-time 1 http://127.0.0.1:5110/media/zip?scope=all -o /dev/null || true
+          # The ZIP slot must be released and the site must still respond.
+          for i in $(seq 1 20); do
+            code=$(curl -sS --max-time 4 -o /dev/null -w '%{http_code}' http://127.0.0.1:5110/media/zip?scope=all || true)
+            if [[ "$code" == 200 ]]; then exit 0; fi
+            sleep 1
+          done
+          echo 'ZIP slot was not released after client disconnect' >&2
+          exit 1

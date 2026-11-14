@@ -1,5 +1,5 @@
 @model IEnumerable<MediaTrack>
-<form asp-controller="Media" asp-action="ZipSelected" method="post" class="selection-form">
+<form asp-controller="Media" asp-action="ZipSelected" method="post" target="bulk-download-target" class="selection-form">
 <div class="selection-toolbar"><label class="selection-label"><input class="select-all-tracks" type="checkbox" /> تحديد الكل</label><button type="submit" class="button ghost slim">↓ تحميل المحدد ZIP</button></div>
 <div class="track-list" data-playlist>
 @{ var number = 0; }

@@ -1,7 +1,7 @@
 @model HomePageVm
 @{ ViewData["Title"] = "الرئيسية"; }
 <section class="hero">
-    <div class="hero-text"><span class="eyebrow">مرحبًا بك في أصداء</span><h1>كل ما تحب سماعه،<br /><em>في مكان واحد.</em></h1><p>الأدعية، العزاء، الأناشيد والإصدارات الصوتية والمرئية — تصفّح، استمع، وحمّل بكل سهولة.</p><div class="hero-actions"><a asp-controller="Home" asp-action="Search" class="button primary site-link">استكشف المكتبة <span>←</span></a><a asp-controller="Media" asp-action="Zip" asp-route-scope="all" class="button ghost" title="قد يصل حجم التحميل إلى 80 جيجا أو أكثر">تحميل المكتبة كاملة ↓</a></div></div>
+    <div class="hero-text"><span class="eyebrow">مرحبًا بك في أصداء</span><h1>كل ما تحب سماعه،<br /><em>في مكان واحد.</em></h1><p>الأدعية، العزاء، الأناشيد والإصدارات الصوتية والمرئية — تصفّح، استمع، وحمّل بكل سهولة.</p><div class="hero-actions"><a asp-controller="Home" asp-action="Search" class="button primary site-link">استكشف المكتبة <span>←</span></a><a asp-controller="Media" asp-action="Zip" target="bulk-download-target" asp-route-scope="all" class="button ghost" title="قد يصل حجم التحميل إلى 80 جيجا أو أكثر">تحميل المكتبة كاملة ↓</a></div></div>
     <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="hero-symbol">◈</div><span>صوتيات · مرئيات · إصدارات</span></div>
 </section>
 <div class="stats-bar"><span><strong>@Model.Total</strong> ملف في المكتبة</span><span><strong>@Model.Categories.Count</strong> أقسام</span><span><strong>@Model.ArtistCount</strong> قارئ ورادود</span></div>

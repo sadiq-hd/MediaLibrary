@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using Microsoft.AspNetCore.Mvc;
 using MediaLibrary.Models;
 using MediaLibrary.Services;
@@ -12,12 +11,15 @@ public sealed class MediaController : Controller
     private readonly MediaCatalog _catalog;
     private readonly MetadataStore _metadata;
     private readonly MediaPaths _paths;
+    private readonly ILogger<MediaController> _logger;
 
-    public MediaController(MediaCatalog catalog, MetadataStore metadata, MediaPaths paths)
+    public MediaController(MediaCatalog catalog, MetadataStore metadata, MediaPaths paths,
+        ILogger<MediaController> logger)
     {
         _catalog = catalog;
         _metadata = metadata;
         _paths = paths;
+        _logger = logger;
     }
 
     [HttpGet("stream/{id}")]
@@ -88,34 +90,47 @@ public sealed class MediaController : Controller
 
     private async Task<IActionResult> WriteZip(MediaTrack[] tracks, string zipName)
     {
-        // One active ZIP at a time: avoids multiple concurrent 80 GB archive jobs.
+        // One archive generator at a time. A cancelled request always releases the slot.
         if (!await ZipSlots.WaitAsync(0)) return StatusCode(StatusCodes.Status429TooManyRequests,
             "هناك تحميل جماعي قيد التنفيذ. حاول لاحقًا.");
         try
         {
+            var cancellation = HttpContext.RequestAborted;
+            cancellation.ThrowIfCancellationRequested();
             Response.ContentType = "application/zip";
             Response.Headers.ContentDisposition = $"attachment; filename=\"{zipName}\"";
             Response.Headers.CacheControl = "no-store";
             Response.Headers["X-Accel-Buffering"] = "no";
-            using (var archive = new ZipArchive(Response.Body, ZipArchiveMode.Create, leaveOpen: true))
-            {
-                foreach (var item in tracks.OrderBy(t => t.RelativePath, StringComparer.OrdinalIgnoreCase))
-                {
-                    HttpContext.RequestAborted.ThrowIfCancellationRequested();
-                    if (!System.IO.File.Exists(item.FullPath)) continue;
-                    var entry = archive.CreateEntry(item.RelativePath, CompressionLevel.NoCompression);
-                    await using var entryStream = entry.Open();
-                    await using var fileStream = new FileStream(item.FullPath, FileMode.Open, FileAccess.Read,
-                        FileShare.Read, 1024 * 128, useAsync: true);
-                    await fileStream.CopyToAsync(entryStream, HttpContext.RequestAborted);
-                }
-            }
-            return new EmptyResult();
+
+            // ZIP64 + asynchronous response writes prevent sync blocking and support files >4 GB.
+            await StreamingZipWriter.WriteAsync(Response.Body,
+                tracks.OrderBy(t => t.RelativePath, StringComparer.OrdinalIgnoreCase), cancellation);
         }
         catch (OperationCanceledException) when (HttpContext.RequestAborted.IsCancellationRequested)
         {
-            return new EmptyResult();
+            _logger.LogInformation("ZIP download cancelled by client: {File}", zipName);
         }
-        finally { ZipSlots.Release(); }
+        catch (IOException) when (HttpContext.RequestAborted.IsCancellationRequested)
+        {
+            _logger.LogInformation("ZIP connection closed by client: {File}", zipName);
+        }
+        catch (ObjectDisposedException) when (HttpContext.RequestAborted.IsCancellationRequested)
+        {
+            _logger.LogInformation("ZIP response disposed after cancellation: {File}", zipName);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "ZIP download failed: {File}", zipName);
+            // If headers were already sent, the only safe way to signal a broken ZIP is
+            // to abort the connection, not append an error page to the archive.
+            if (Response.HasStarted) HttpContext.Abort();
+            else return StatusCode(StatusCodes.Status500InternalServerError,
+                "تعذر إنشاء ملف ZIP. الرجاء المحاولة لاحقًا.");
+        }
+        finally
+        {
+            ZipSlots.Release();
+        }
+        return new EmptyResult();
     }
 }

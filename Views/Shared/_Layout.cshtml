@@ -46,6 +46,8 @@
     <audio id="audio-element" preload="metadata"></audio>
 </div>
 <div id="video-overlay" class="video-overlay" hidden><div class="video-dialog"><button id="close-video" class="close-video" aria-label="إغلاق الفيديو">✕</button><video id="video-element" controls playsinline preload="metadata"></video></div></div>
+<!-- Keep bulk downloads isolated from page navigation, including cancelled downloads. -->
+<iframe name="bulk-download-target" title="تحميل الملفات" hidden></iframe>
 <script src="~/js/site.js" asp-append-version="true" defer></script>
 </body>
 </html>
